@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Feliz San Valentín, Mi Amor</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@700&family=Great+Vibes&display=swap');
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body, html { 
+            height: 100%;
+            min-height: 100vh;
+            font-family: 'Quicksand', Arial, sans-serif;
+            background: linear-gradient(135deg, #101324 0%, #242939 80%); 
+            color: #fff;
+            overflow: hidden;
+        }
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; 
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column;
+            z-index: 2; background: rgba(10, 10, 30, 0.85);
+            animation: fadeIn 2s;
+            text-align: center;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        h1 {
+            font-family: 'Great Vibes', "cursive";
+            font-size: 3em;
+            color: #fff;
+            text-shadow: 0 4px 40px #b6ccff, 0 2px 8px #c0aaff;
+            margin-bottom: 0.3em;
+        }
+        .letter-btn, .close-btn {
+            margin-top: 2em;
+            padding: 16px 46px;
+            font-size: 1.15em;
+            border: none;
+            border-radius: 40px;
+            background: linear-gradient(90deg, #3959e3, #fff 100%);
+            color: #181d29;
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: 0 2px 16px 0 #1a225a66;
+            transition: background 0.3s;
+            outline: none;
+        }
+        .letter-btn:hover, .close-btn:hover { background: linear-gradient(90deg, #fff, #3959e3 100%); }
+        .close-btn {
+            margin-top: 12px;
+            padding: 10px 30px;
+            font-size: 1em;
+            background: linear-gradient(90deg,#ddddf8,#3959e3 80%);
+            color: #242939;
+        }
+
+        #star-canvas {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; 
+            z-index: 0;
+        }
+
+        .letter-container {
+            position: absolute;
+            left: 50%; top: 50%; 
+            transform: translate(-50%, -50%) scale(0.75) rotateY(90deg);
+            width: 92vw; max-width: 480px;
+            min-height: 350px;
+            max-height: 82vh;    /* <-- previene desborde */
+            background: rgba(24, 28, 38, 0.99);
+            border-radius: 22px;
+            box-shadow: 0 4px 44px #2858a7c0;
+            padding: 44px 32px 25px 32px;
+            opacity: 0; pointer-events: none;
+            transition: all 1.1s cubic-bezier(.23,1.07,.71,0.79);
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;   /* previene que todo salga del area */
+        }
+
+        .letter-container.show {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, -50%) scale(1) rotateY(0deg);
+        }
+
+        .letter-title {
+            font-family: "Great Vibes";
+            font-size: 2.1em;
+            color: #fff;
+            margin-bottom: 18px;
+            text-align: center;
+            text-shadow: 0 0 24px #fff, 0 0 7px #9ff;
+        }
+        .letter-content {
+            font-size: 1.22em;
+            line-height: 1.8;
+            color: #dfebf7;
+            margin-bottom: 32px;
+            text-align: center;
+            white-space: pre-line;
+            max-height: 44vh;       /* <-- hace scroll solo al texto */
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #3959e3 #23253C;
+            width: 100%;
+        }
+        .signature {
+            margin-top: 10px;
+            font-family: "Great Vibes";
+            color: #c7e0ff;
+            font-size: 1.4em;
+            text-align: right;
+            width: 100%;
+        }
+        .heart {
+            position: fixed;
+            width: 28px;
+            height: 28px;
+            pointer-events: none;
+            z-index: 10;
+            opacity: 0.83;
+            filter: drop-shadow(0 0 13px #ff8ad990);
+            animation: floatHeart linear forwards;
+        }
+        @keyframes floatHeart {
+            0% { transform: scale(0.97) translateY(0) rotate(-8deg);}
+            80% { opacity: 1;}
+            100% { transform: scale(1.37) translateY(-120vh) rotate(24deg); opacity: 0; }
+        }
+
+        @media (max-width: 700px) {
+            .letter-container {
+                padding: 12vw 2vw 8vw 2vw;
+                width: 96vw;
+                min-height: 320px;
+                max-height: 92vh;
+            }
+            .letter-title { font-size: 1.45em; }
+            .letter-content { font-size: 1.06em; text-align: center; padding: 0 1vw;}
+            .signature { font-size: 1em;}
+            h1 { font-size: 1.7em;}
+            .letter-content { max-height: 38vh; }
+        }
+        @media (max-width: 430px) {
+            .letter-container {
+                padding: 9vw 1vw 6vw 1vw;
+                min-height: 240px;
+            }
+            .letter-title { font-size: 1.07em; }
+            .letter-content { font-size: 0.88em;}
+        }
+    </style>
+</head>
+<body>
+    <canvas id="star-canvas"></canvas>
+    <div class="overlay" id="welcome">
+        <h1>Feliz San Valentín, mi amor 💙</h1>
+        <button class="letter-btn" id="openLetterBtn">Abrir Carta</button>
+    </div>
+    <div class="letter-container" id="letterContainer">
+        <div class="letter-title">Para ti, mi vida 🖤</div>
+        <div class="letter-content" id="letterContent">
+            <!-- Escribe aquí tu carta personalizada -->
+            <p>Hola, mi amor. Hoy quiero dedicarte esta carta que escribí con mucho amor para ti. Espero que sea de tu agrado.</p>
+            <p>En toda mi vida, siempre he soñado con tener ese amor de cuento de hadas. Solía creer que eso sería imposible, pero cuando te conocí, por un breve momento me imaginé un futuro contigo en el que ese cuento podía ser real: un mundo lleno de fantasía, plagado del amor que nos tenemos mutuamente, un lugar en el que podía ser yo mismo y no tendría que preocuparme por nada más que por ti y por hacerte la mujer más feliz del mundo, llenándote de amor, caricias, besos y pasión, todo para poder hacerte feliz y ver esa sonrisa que tanto amo. Y aunque eso sonara a algo imposible, al final creo que terminó pasando sin que lo intentara alcanzar.</p>
+            <p>Hace tan solo una semana solo éramos amigos, pero ambos sabíamos que entre nosotros pasaba algo más. Cada vez que pasaba tiempo contigo me sentía especial y diferente a como me sentía con otras personas. No sé cómo describirlo, pero es como si al estar contigo mi mente dejara de lado todos los problemas de mi vida y se centrara en una sola cosa: tú y solo tú. Por eso quería seguir pasando tiempo contigo, porque me sentía libre y sentía que podía ser feliz a pesar de todo lo que representa nuestra situación actual: la uni, la vida, la adultez, etc. Todo eso quedaba de lado cuando estaba junto a ti, y sin darme cuenta pasó algo que jamás creí posible: me empezaste a gustar.</p>    
+            <p>Cuando me di cuenta de que me gustabas me sentí mal porque sabía que no podía hacer nada con eso. Siempre creí que tú jamás te fijarías en alguien como yo. Además, mi objetivo una vez que me empezaste a contar tu historia era simplemente ayudarte a socializar y a que mejoraras y te superaras como persona. Ese era mi único plan: ayudarte y demostrarte que cambiar es posible y que vale la pena, sin importar el pasado.</p>
+            <p>Solo tenía un pequeño problema: me tendría que aguantar todos mis sentimientos y tendría que soportar el hecho de estar a tu lado solo como amigo, algo que estaba dispuesto a hacer siempre que te pudiera ayudar. No importaba qué tendría que pasar para lograrlo, aunque siempre quisiera estar junto a ti. Lamentablemente, me tendría que conformar con ser solo un amigo del que puedas apoyarte. Por eso, y por no incomodarte, decidí dejar esos sentimientos de lado y enfocarme en ayudarte. Con el tiempo, esos sentimientos dejaron de atormentarme y por fin creí que lograría mi meta, y así fue durante un breve momento. Pero luego llegó ese día, el lunes de la semana pasada, cuando salimos de clases. Mi idea era simplemente pasar el rato contigo. Creí que al salir a caminar te conocería más y podría ayudarte de mejor forma, pero al parecer mis sentimientos me mintieron al hacerme creer que se habían ido, pues solo bastó un momento feliz a tu lado para que volvieran a invadirme como una ola. En ese momento me controlé y me tragué mis emociones solo porque sabía que si decía algo, todo lo que habíamos logrado se hubiera roto en un instante y luego te alejarías de mí para nunca más volver a verme. Así que decidí seguir como si nada y pasarla bien, y así fue. Pero al llegar a casa no podía dejar de preguntarme: "¿Habrá alguna posibilidad de que yo le guste?" Y luego decía: "No, eso es imposible, solo me estoy imaginando cosas, debo seguir al margen y no decir nada hasta que esto desaparezca de mí".</p>
+            <p>A partir de ese día, mis sentimientos solo se hicieron más fuertes. Cada día que pasaba me sentía más atraído hacia ti y llegó un punto en el que ya ni me daba cuenta de que lo estaba demostrando. Pero en todo ese tiempo me percaté de que tú también lo demostrabas, o eso creía. Y luego llegó ese día, el viernes pasado, hace una semana. Ese día, yo tenía la mentalidad de comprobar de una vez por todas si lo que pensaba era cierto, aunque sabía que lo más probable era que solo me imaginara cosas. Pero aun así ya no podía seguir soportándolo. Prefería que me dijeras directamente que no sentías nada por mí y así podría estar en paz, sin importar que eso me hubiera dolido mucho. Pero ese día no pudimos tener tiempo a solas, así que decidí hacerlo por mensajes porque ya no quería seguir esperando.</p>
+            <p>Cuando envié ese mensaje solo estaba esperando un no por respuesta, pero la vida me sorprendió y dijiste sí. En ese momento no sabía si estaba soñando o alucinando, pero era real. Y desde ese momento mi vida cambió: solo podía pensar en ti y en que quería volver a la uni lo más rápido posible para volver a verte.</p>
+            <p>En esta semana han pasado cosas increíbles. Siento que cada día nos acercamos más y nuestra relación se fortalece cada segundo. Pasamos de, el lunes, besarnos por primera vez a hoy demostrarnos afecto de la forma física más simple. Es impresionante todo lo que ha pasado en tan solo una semana. Solo imagina lo que puede pasar en los años que nos quedan por vivir.</p>
+            <p>Isis, te amo inmensamente y quiero estar contigo siempre para hacerte sentir amada y que no vuelvas a sentirte sola nunca más. Te amo y nunca me cansaré de decirlo: te amo, te amo, te amo, te amo, te amo, te amo y siempre te amaré, no importa qué. Me esforzaré para que podamos vivir la vida de nuestros sueños juntos.</p>
+            <p>Gracias por estar ahí para mí y por cumplir ese sueño de cuento de hadas que siempre tuve desde pequeño. Eres mi princesa y mi luz ante la oscuridad. Te amo, mi amor, TE AMO.</p>
+        </div>
+        <div class="signature">Con todo mi amor,<br>Jisus 💙</div>
+        <button class="close-btn" id="closeLetterBtn">Cerrar carta</button>
+    </div>
+    <script>
+    // ESTRELLAS MÁS GRANDES, VISIBLES Y BRILLANTES
+    const canvas = document.getElementById('star-canvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    function resizeStars() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        stars = [];
+        for (let i = 0; i < 72; i++) {
+            const bigStar = Math.random() > 0.53;
+            const extraBig = Math.random() > 0.91;
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: extraBig
+                    ? Math.random() * 9 + 6 // ¡gigantes!
+                    : (bigStar ? Math.random() * 4.7 + 2.1 : Math.random() * 2.5 + 1.1),
+                o: extraBig
+                    ? (0.90 + Math.random() * 0.1)
+                    : (bigStar
+                        ? 0.74 + Math.random() * 0.18
+                        : Math.random() * 0.35 + 0.35),
+                d: Math.random() * 0.76 + 0.18,
+                color: extraBig
+                    ? "#fff"
+                    : (bigStar ? "#f8fcff" : "#bad0ff"),
+                blur: extraBig
+                    ? 45
+                    : (bigStar ? 22 : 10),
+                shadow: extraBig
+                    ? "#fff"
+                    : (bigStar ? "#f7ecff" : "#9bf"),
+            });
+        }
+    }
+    function animateStars() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let s of stars) {
+            ctx.save();
+            ctx.globalAlpha = s.o;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = s.color;
+            ctx.shadowBlur = s.blur;
+            ctx.shadowColor = s.shadow;
+            ctx.fill();
+            ctx.restore();
+            // Movimiento suave
+            s.x += s.d * 0.25;
+            s.y += s.d * 0.08;
+            if (s.x > canvas.width) s.x = 0;
+            if (s.y > canvas.height) s.y = 0;
+        }
+        requestAnimationFrame(animateStars);
+    }
+    window.addEventListener('resize', resizeStars);
+    resizeStars();
+    animateStars();
+
+    // MANEJO DE CICLOS DE CORAZONES
+    let heartInterval;
+    let showingLetter = false;
+    document.getElementById('openLetterBtn').onclick = function() {
+        document.getElementById('welcome').style.display = "none";
+        const letter = document.getElementById('letterContainer');
+        letter.classList.add("show");
+        showingLetter = true;
+        spawnHeartsBatch(10);
+        setTimeout(() => {
+            if (heartInterval) clearInterval(heartInterval);
+            if (showingLetter) {
+                heartInterval = setInterval(() => spawnHeartsBatch(2), 2000);
+            }
+        }, 1800);
+    };
+    document.getElementById('closeLetterBtn').onclick = function() {
+        const letter = document.getElementById('letterContainer');
+        letter.classList.remove("show");
+        document.getElementById('welcome').style.display = "flex";
+        showingLetter = false;
+        if (heartInterval) clearInterval(heartInterval);
+    };
+    // Corazones flotando
+    function createHeart() {
+        if(!showingLetter) return;
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.style.left = (Math.random() * 87 + 3) + "vw";
+        heart.style.bottom = "-40px";
+        heart.style.animationDuration = (2.2 + Math.random() * 1.8) + 's';
+        heart.innerHTML = `<svg width="28" height="28" fill="#ed6ea0" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41 0.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+        document.body.appendChild(heart);
+        setTimeout(() => {
+            if (heart.parentElement) {
+                document.body.removeChild(heart);
+            }
+        }, 3200);
+    }
+    function spawnHeartsBatch(quantity) {
+        for (let i = 0; i < quantity; i++) {
+            setTimeout(createHeart, i * 135 + Math.random() * 40);
+        }
+    }
+    </script>
+</body>
+</html>
